@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅途清单</title>
+<style>
+:root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #253a36; background: #f4f5ef; }
+* { box-sizing: border-box; }
+Body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 92% 0%, #dcebe1, transparent 35%), #f4f5ef; }
+button, input, select { font: inherit; }
+Button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #a4cdb2; outline-offset: 2px; }
+.shell { max-width: 1080px; margin: 0 auto; padding: 38px 24px 56px; }
+.eyebrow { color: #698478; font-size: 12px; letter-spacing: .14em; font-weight: 700; }
+H1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -.04em; margin: 10px 0 8px; }
+.intro { color: #657772; margin: 0; line-height: 1.6; }
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; margin-top: 30px; align-items: start; }
+.card { background: #fff; border: 1px solid #e0e8df; border-radius: 22px; box-shadow: 0 12px 40px #2d55420b; }
+.side { padding: 22px; }
+.side h2 { font-size: 15px; margin: 0 0 14px; }
+.muted { color: #73857c; font-size: 13px; line-height: 1.55; }
+select, input { border: 1px solid #d9e3d9; background: #fbfcf9; border-radius: 12px; padding: 12px; color: #253a36; min-width: 0; }
+.side select { width: 100%; }
+.btn { border: 0; padding: 12px 16px; border-radius: 12px; font-weight: 650; background: #285d48; color: #fff; }
+.btn:hover { background: #204b3b; }
+.quiet { background: #edf4ee; color: #345b48; }
+.quiet:hover { background: #dcece0; }
+.side .btn { width: 100%; margin-top: 10px; }
+.side hr { border: 0; border-top: 1px solid #edf1ec; margin: 20px 0; }
+.main { padding: 26px; }
+.top { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.top h2 { margin: 2px 0 6px; font-size: 25px; overflow-wrap: anywhere; }
+.badge { background: #e9f3e8; color: #37654d; border-radius: 999px; padding: 8px 12px; white-space: nowrap; font-size: 13px; font-weight: 700; }
+.bar { height: 7px; background: #eef2ed; border-radius: 99px; overflow: hidden; margin: 20px 0 25px; }
+.bar span { display: block; height: 100%; width: 0; background: #7fb795; transition: width .2s; }
+form { display: grid; grid-template-columns: minmax(0, 1fr) 135px auto; gap: 10px; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0 8px; }
+.filter { border: 0; border-radius: 999px; padding: 8px 14px; color: #647870; background: #f3f6f2; }
+.filter.active { color: #fff; background: #315f49; }
+.group { padding-top: 16px; }
+.group h3 { color: #6e8377; font-size: 12px; letter-spacing: .08em; margin: 0 0 8px; }
+.row { display: flex; align-items: center; gap: 10px; border-top: 1px solid #eef2ec; padding: 13px 0; }
+.row input { accent-color: #468563; width: 19px; height: 19px; flex: none; }
+.row .label { flex: 1; overflow-wrap: anywhere; line-height: 1.45; }
+.row.done .label { text-decoration: line-through; color: #9baaa0; }
+.icon { border: 0; background: transparent; color: #738b7c; border-radius: 8px; padding: 7px; font-size: 13px; }
+.icon:hover { background: #edf4ee; color: #245d42; }
+.empty { padding: 36px 8px; text-align: center; color: #829489; line-height: 1.7; }
+.notice { margin-top: 19px; font-size: 12px; color: #84938a; line-height: 1.6; }
+@media (max-width: 700px) { .shell { padding: 26px 16px; } .layout { grid-template-columns: 1fr; } .side, .main { padding: 20px; } form { grid-template-columns: 1fr 1fr; } form input { grid-column: 1 / -1; } }
+.recordList { display: grid; gap: 10px; margin-top: 14px; }
+.record-card { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; padding: 14px; background: #fff; border: 1px solid #b8cebf; border-left: 4px solid #4b8067; border-radius: 12px; }
+.record-main { flex: 1 1 220px; min-width: 0; display: grid; gap: 8px; }
+.record-title { color: #203f31; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.record-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.record-chip { background: #edf5ef; border: 1px solid #c6d9cc; border-radius: 8px; padding: 5px 8px; color: #274a38; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.record-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.record-actions .icon { background: #f7faf7; border: 1px solid #97b5a2; color: #285d48; font-weight: 600; padding: 7px 10px; }
+.record-actions .icon:hover { background: #dcece1; }
+details { border: 1px solid #c4d9ca; }
+details > summary { font-size: 16px; }
+select, input { background: #fff; border-color: #b7cdbd; }
+body { font-size: 17px; line-height: 1.5; }
+details > summary { font-size: 18px; }
+details p { font-size: 14px !important; line-height: 1.5; }
+details form label { font-size: 16px; }
+.record-title { font-size: 18px; }
+.record-chip { font-size: 15px; }
+.record-actions .icon { font-size: 14px; }
+.group h3 { font-size: 15px; color: #345b48; }
+.row .label { font-size: 17px; }
+.muted, .notice { font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div class="eyebrow">TRAVEL COMPANION / 01</div><h1>旅途清单</h1><p class="intro">把行李、准备和灵感收进一个地方。每次出发，都从容一点。</p></header>
+
+<div class="layout">
+<aside class="card side">
+<h2>我的旅程</h2>
+<label class="muted" for="tripSelect">选择一份清单</label>
+<select id="tripSelect" aria-label="选择旅程"></select>
+<button class="btn quiet" id="newTrip" type="button">＋ 新建旅程</button>
+<button class="btn quiet" id="renameTrip" type="button">重命名旅程</button>
+<button class="btn quiet" id="deleteTrip" type="button">删除当前旅程</button>
+<hr>
+<h2>留一份备份</h2>
+<p class="muted">数据只在这个浏览器里，不会自动同步。导出备份可避免浏览器数据被清理后丢失。</p>
+<button class="btn quiet" id="exportData" type="button">导出 JSON 备份</button>
+</aside>
+<main class="card main">
+<div class="top"><div><div class="eyebrow">YOUR CHECKLIST</div><h2 id="tripName"></h2><div class="muted">把想到的事情随手记下，出发前逐个完成。</div></div><div id="count" class="badge"></div></div>
+<div class="bar" aria-hidden="true"><span id="progress"></span></div>
+<form id="addForm">
+<input id="taskText" maxlength="120" required aria-label="事项" placeholder="例如：带充电线">
+<select id="category" aria-label="分类"><option>行李</option><option>出发准备</option><option>行程灵感</option><option>其他</option></select>
+<button class="btn" type="submit">添加事项</button>
+</form>
+<div class="filters" aria-label="筛选事项">
+<button class="filter active" type="button" data-filter="all">全部</button><button class="filter" type="button" data-filter="todo">待完成</button><button class="filter" type="button" data-filter="done">已完成</button>
+</div>
+<div id="list" aria-live="polite"></div>
+<p class="notice" id="notice">示例事项可以编辑或删除。数据保存在本机浏览器，不会上传。</p>
+</main></div></div>
+<script>
+;const key = "travel-checklist-v1";
+;const categories = ["行李", "出发准备", "行程灵感", "其他", "旅行经验", "机票与转机", "健康", "住宿", "景点与门票"];
+;const $ = id => document.getElementById(id);
+;const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+;let data;
+;try { data = JSON.parse(localStorage.getItem(key)); } catch (_) { data = null; }
+;if (!data || !Array.isArray(data.trips) || !data.trips.length) { const trip = { id: uid(), name: "我的旅程", tasks: [] }; data = { trips: [trip], active: trip.id }; }
+;let filter = "all";
+;function current() { return data.trips.find(t => t.id === data.active) || data.trips[0]; }
+;function save() { try { localStorage.setItem(key, JSON.stringify(data)); $("notice").textContent = "数据保存在本机浏览器，不会上传。可导出备份。"; } catch (_) { $("notice").textContent = "浏览器未能保存数据，请导出备份避免丢失。"; } }
+;categories.slice(4).forEach(cat => { const opt = document.createElement("option"); opt.value = cat; opt.textContent = cat === "机票与转机" ? "机票" : cat; $("category").append(opt); });
+;function render() { const trip = current(); data.active = trip.id; const select = $("tripSelect"); select.replaceChildren(); data.trips.forEach(t => { const o = document.createElement("option"); o.value = t.id; o.textContent = t.name; select.append(o); }); select.value = trip.id; $("tripName").textContent = trip.name; const done = trip.tasks.filter(t => t.done).length; $("count").textContent = done + " / " + trip.tasks.length + " 已完成"; $("progress").style.width = (trip.tasks.length ? done / trip.tasks.length * 100 : 0) + "%"; document.querySelectorAll(".filter").forEach(b => b.classList.toggle("active", b.dataset.filter === filter)); const list = $("list"); list.replaceChildren(); let shown = 0; categories.forEach(cat => { const items = trip.tasks.filter(t => t.category === cat && (filter === "all" || (filter === "done" ? t.done : !t.done))); if (!items.length) return; shown += items.length; const section = document.createElement("section"); section.className = "group"; const heading = document.createElement("h3"); heading.textContent = cat === "机票与转机" ? "机票" : cat; section.append(heading); items.forEach(item => { const row = document.createElement("div"); row.className = "row" + (item.done ? " done" : ""); const check = document.createElement("input"); check.type = "checkbox"; check.checked = item.done; check.setAttribute("aria-label", "完成 " + item.text); check.addEventListener("change", () => { item.done = check.checked; save(); render(); }); const label = document.createElement("span"); label.className = "label"; label.textContent = item.text; const edit = document.createElement("button"); edit.type = "button"; edit.className = "icon"; edit.textContent = "编辑"; edit.addEventListener("click", () => { const v = prompt("修改事项", item.text); if (v !== null && v.trim()) { item.text = v.trim().slice(0, 120); save(); render(); } }); const remove = document.createElement("button"); remove.type = "button"; remove.className = "icon"; remove.textContent = "删除"; remove.addEventListener("click", () => { trip.tasks = trip.tasks.filter(t => t.id !== item.id); save(); render(); }); row.append(check, label, edit, remove); const addSub = document.createElement("button"); addSub.type = "button"; addSub.className = "icon"; addSub.textContent = "+ 小项"; addSub.addEventListener("click", () => { const v = prompt("给「" + item.text + "」添加小项"); if (v && v.trim()) { if (!Array.isArray(item.children)) item.children = []; item.children.push({ id: uid(), text: v.trim().slice(0, 120), done: false }); save(); render(); } }); row.insertBefore(addSub, edit); section.append(row); (Array.isArray(item.children) ? item.children : []).forEach(sub => { const r = document.createElement("div"); r.className = "row" + (sub.done ? " done" : ""); r.style.marginLeft = "32px"; const c = document.createElement("input"); c.type = "checkbox"; c.checked = !!sub.done; c.setAttribute("aria-label", "完成 " + sub.text); c.addEventListener("change", () => { sub.done = c.checked; save(); render(); }); const l = document.createElement("span"); l.className = "label"; l.textContent = sub.text; const e = document.createElement("button"); e.type = "button"; e.className = "icon"; e.textContent = "编辑"; e.addEventListener("click", () => { const v = prompt("修改小项", sub.text); if (v !== null && v.trim()) { sub.text = v.trim().slice(0, 120); save(); render(); } }); const d = document.createElement("button"); d.type = "button"; d.className = "icon"; d.textContent = "删除"; d.addEventListener("click", () => { item.children = item.children.filter(x => x.id !== sub.id); save(); render(); }); r.append(c, l, e, d); section.append(r); }); }); list.append(section); }); if (!shown) { const empty = document.createElement("div"); empty.className = "empty"; empty.textContent = filter === "all" ? "还没有事项。把想到的第一件事写下来吧。" : "这里暂时没有事项。"; list.append(empty); } }
+;$("addForm").addEventListener("submit", e => { e.preventDefault(); const input = $("taskText"); const value = input.value.trim(); if (!value) return; current().tasks.push({ id: uid(), text: value.slice(0, 120), category: $("category").value, done: false }); input.value = ""; filter = "all"; save(); render(); input.focus(); });
+;$("tripSelect").addEventListener("change", function(e) { data.active = e.target.value; filter = "all"; save(); render(); });
+
+;$("newTrip").addEventListener("click", () => { const name = prompt("给新旅程起个名字"); if (!name || !name.trim()) return; const trip = { id: uid(), name: name.trim().slice(0, 60), tasks: [] }; data.trips.push(trip); data.active = trip.id; filter = "all"; save(); render(); });
+;$("renameTrip").addEventListener("click", () => { const trip = current(); const name = prompt("修改旅程名称", trip.name); if (name && name.trim()) { trip.name = name.trim().slice(0, 60); save(); render(); } });
+;$("deleteTrip").addEventListener("click", () => { const trip = current(); if (!confirm("删除「" + trip.name + "」及全部事项？此操作无法撤销。")) return; data.trips = data.trips.filter(t => t.id !== trip.id); if (!data.trips.length) data.trips.push({ id: uid(), name: "我的旅程", tasks: [] }); data.active = data.trips[0].id; filter = "all"; save(); render(); });
+;document.querySelectorAll(".filter").forEach(b => b.addEventListener("click", () => { filter = b.dataset.filter; render(); }));
+;$("exportData").addEventListener("click", () => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "travel-checklist-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
+;const importButton = document.createElement("button"); importButton.className = "btn quiet"; importButton.type = "button"; importButton.textContent = "导入备份";
+;const fileInput = document.createElement("input"); fileInput.type = "file"; fileInput.accept = ".json,application/json"; fileInput.hidden = true;
+;$("exportData").after(importButton, fileInput); importButton.addEventListener("click", () => { fileInput.value = ""; fileInput.click(); });
+;fileInput.addEventListener("change", async () => { if (!fileInput.files.length) return; try { const raw = JSON.parse(await fileInput.files[0].text()); if (!raw || !Array.isArray(raw.trips) || !raw.trips.length || raw.trips.length > 100 || !raw.trips.every(t => t && typeof t.name === "string" && Array.isArray(t.tasks) && t.tasks.length <= 1000 && t.tasks.every(x => x && typeof x.text === "string" && typeof x.done === "boolean"))) throw new Error("invalid"); if (!confirm("导入会替换当前所有旅程。请先导出备份。要继续吗？")) return; const trips = raw.trips.map(t => ({ id: uid(), records: cleanRecords(t.records), name: t.name.trim().slice(0, 60) || "未命名旅程", tasks: t.tasks.map(x => ({ id: uid(), text: x.text.slice(0, 120), category: categories.includes(x.category) ? x.category : "其他", done: x.done, children: Array.isArray(x.children) ? x.children.filter(s => s && typeof s.text === "string" && typeof s.done === "boolean").slice(0, 1000).map(s => ({ id: uid(), text: s.text.slice(0, 120), done: s.done })) : [] })) })); data = { trips, active: trips[0].id }; filter = "all"; save(); render(); } catch (_) { alert("备份文件无法读取，请选择有效的旅行清单 JSON。"); } });
+;const helper = document.createElement("details"); helper.style.cssText = "margin:16px 0;padding:12px;border-radius:12px;background:#edf4ee;color:#234b3b";
+;helper.innerHTML = '<summary style="cursor:pointer;font-weight:700">行李</summary><p style="font-size:12px">选择需要的项目；加入后在清单中自行添加、勾选小项。</p><div id="suggestions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div>';
+
+
+;$("addForm").after(helper);
+;function renderGroups() {
+  const groups = ["证件", "现金与银行卡", "电子设备", "衣物与鞋子", "洗漱用品", "药品", "其他用品", "食物与饮水", "活动装备"];
+  const out = helper.querySelector("#suggestions");
+  out.replaceChildren();
+  groups.forEach(function(group) {
+    const exists = current().tasks.some(function(t) { return t.text === group; });
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn quiet"; b.disabled = exists;
+    b.textContent = (exists ? "已加入：" : "+ ") + group;
+    b.style.cssText = exists ? "border:1px solid #a1b8aa;background:#dce7df;color:#39594a;opacity:1;padding:7px 10px;font-size:14px" : "border:1px solid #376d56;background:#fff;color:#174b38;padding:7px 10px;font-size:14px";
+    b.addEventListener("click", function() {
+      if (!current().tasks.some(function(t) { return t.text === group; })) current().tasks.push({ id: uid(), text: group, category: group === "现金与银行卡" ? "出发准备" : "行李", done: false, children: [] });
+      filter = "all"; save(); render();
+    });
+    out.append(b);
+  });
+}
+
+
+;const renderList = render; render = function() { renderList(); renderGroups(); };
+renderGroups();
+;const tripSections = [{ title: "机票与转机", choices: ["买机票", "转机"] }, { title: "景点与门票", choices: ["想去哪儿", "买门票"] }].map(function (s) {
+  const box = document.createElement("details"); box.style.cssText = "margin:16px 0;padding:12px;border-radius:12px;background:#edf4ee;color:#234b3b";
+  const head = document.createElement("summary"); head.textContent = s.title; head.style.cssText = "cursor:pointer;font-weight:700";
+  const hint = document.createElement("p"); hint.textContent = "选择需要的项目；加入后在清单中自行添加、勾选小项。"; hint.style.fontSize = "12px";
+  const out = document.createElement("div"); out.style.cssText = "display:flex;flex-wrap:wrap;gap:6px";
+  box.append(head, hint, out); s.box = box; s.out = out; return s;
+});
+helper.after(...tripSections.map(s => s.box));
+;function renderTripSections() {
+  tripSections.forEach(function (s) {
+    s.out.replaceChildren();
+    s.choices.forEach(function (label) {
+      const exists = current().tasks.some(t => t.text === label && t.category === s.title);
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn quiet"; b.disabled = exists; b.textContent = (exists ? "已加入：" : "+ ") + label;
+      b.style.cssText = exists ? "border:1px solid #a8bba9;background:#dce7df;color:#39594a;opacity:1;padding:7px 10px;font-size:14px" : "border:1px solid #376d56;background:#fff;color:#174b38;padding:7px 10px;font-size:14px";
+      b.addEventListener("click", function () { if (!current().tasks.some(t => t.text === label && t.category === s.title)) current().tasks.push({ id: uid(), text: label, category: s.title, done: false, children: [] }); filter = "all"; save(); render(); });
+      s.out.append(b);
+    });
+  });
+}
+const renderWithGroups = render; render = function () { renderWithGroups(); renderTripSections(); };
+renderTripSections();
+;function cleanRecords(input) {
+  if (!Array.isArray(input)) return [];
+  return input.slice(0, 1000).filter(r => r && ["住宿", "机票", "吃饭", "门票", "其他", "航班记录", "景点记录"].includes(r.kind) && (r.minor === null || (Number.isInteger(r.minor) && r.minor >= 0 && r.minor <= 10000000000 && typeof r.currency === "string" && /^[A-Z]{3}$/.test(r.currency))) && (["住宿", "航班记录", "景点记录"].includes(r.kind) || r.minor !== null)).map(r => ({ id: uid(), kind: r.kind, name: typeof r.name === "string" ? r.name.slice(0, 80) : "", place: typeof r.place === "string" ? r.place.slice(0, 100) : "", date: typeof r.date === "string" ? r.date.slice(0, 10) : "", end: typeof r.end === "string" ? r.end.slice(0, 10) : "", minor: r.minor, currency: r.minor === null ? "" : r.currency, fxTarget: typeof r.fxTarget === "string" && /^[A-Z]{3}$/.test(r.fxTarget) ? r.fxTarget : "", fxRate: (typeof r.fxRate === "number" && r.fxRate > 0) ? r.fxRate : null, note: typeof r.note === "string" ? r.note.slice(0, 200) : "" }));
+}
+;const lodgeBox = document.createElement("details"); lodgeBox.style.cssText = "margin:16px 0;padding:12px;border-radius:12px;background:#edf4ee;color:#234b3b";
+lodgeBox.innerHTML = '<summary style="cursor:pointer;font-weight:700">住宿</summary><p style="font-size:12px">一条记录一个住处；花费会计入花销汇总。只记录，不代订。</p><form style="display:flex;flex-wrap:wrap;gap:8px;align-items:end"><label style="flex:1 1 160px">名称<input name="name" maxlength="80" required style="width:100%"></label><label style="flex:1 1 160px">地点<input name="place" maxlength="100" style="width:100%"></label><label>入住日期<input name="date" type="date"></label><label>离店日期<input name="end" type="date"></label><label>花费<input name="amount" type="number" min="0" max="100000000" step="0.01" placeholder="可留空"></label><label>币种<input name="currency" maxlength="3" placeholder="如 CNY、PEN"></label><label>换成币种<input name="fxTarget" maxlength="3" placeholder="如 CNY"></label><label>汇率<input name="fxRate" type="number" step="any" min="0" placeholder="1原币=?"></label><label style="flex:1 1 180px">备注<input name="note" maxlength="200" style="width:100%"></label><button type="submit" class="btn">添加住处</button><button type="button" class="btn quiet cancel">取消编辑</button></form><div class="recordList"></div>';
+;const costBox = document.createElement("details"); costBox.style.cssText = "margin:16px 0;padding:12px;border-radius:12px;background:#edf4ee;color:#234b3b";
+costBox.innerHTML = '<summary style="cursor:pointer;font-weight:700">花销汇总</summary><p style="font-size:12px">机票、住宿和景点记录中的花费会自动计入；在下面记录吃饭等其他花销。已填过的不用重复添加。不同币种分别合计；每条记录填写时可填换成币种和汇率，汇总会按各条汇率换算。</p><div class="totals"></div><form style="display:flex;flex-wrap:wrap;gap:8px;align-items:end"><label>类别<select name="type"><option>机票</option><option>吃饭</option><option>门票</option><option>其他</option></select></label><label style="flex:1 1 140px">名称或店名（可选）<input name="name" maxlength="80" style="width:100%"></label><label>日期（可选）<input name="date" type="date"></label><label>金额<input name="amount" type="number" min="0" max="100000000" step="0.01" required></label><label>币种<input name="currency" maxlength="3" placeholder="如 CNY、PEN" required></label><label>换成币种<input name="fxTarget" maxlength="3" placeholder="如 CNY"></label><label>汇率<input name="fxRate" type="number" step="any" min="0" placeholder="1原币=?"></label><button type="submit" class="btn">添加花销</button><button type="button" class="btn quiet cancel">取消编辑</button></form><div class="recordList"></div>';
+tripSections[tripSections.length - 1].box.after(lodgeBox); lodgeBox.after(costBox);
+;const recordBoxes = { lodging: lodgeBox, expense: costBox }; let recordTrip = ""; const editing = { lodging: null, expense: null };
+;function records() { if (!Array.isArray(current().records)) current().records = []; return current().records; }
+;function resetRecordForm(which) { const f = recordBoxes[which].querySelector("form"); f.reset(); editing[which] = null; f.querySelector('[type="submit"]').textContent = which === "lodging" ? "添加住处" : "添加花销"; }
+;function field(f, name) { return f.elements.namedItem(name); }
+;function money(r) { return r.minor === null ? "未填花费" : r.currency + " " + (r.minor / 100).toFixed(2); }
+;function makeRecordLabel(r, kind) {
+  const main = document.createElement("div"); main.className = "record-main";
+  const title = document.createElement("strong"); title.className = "record-title";
+  title.textContent = kind === "flight" ? (r.place ? r.place + " → " + r.name : "飞往 " + r.name) : kind === "expense" ? [r.kind, r.name].filter(Boolean).join(" · ") : r.name;
+  const meta = document.createElement("div"); meta.className = "record-meta";
+  function chip(value) { if (!value) return; const item = document.createElement("span"); item.className = "record-chip"; item.textContent = value; meta.append(item); }
+  if (kind !== "flight" && r.place) chip("地点：" + r.place);
+  if (r.date) chip((kind === "flight" ? "出发日期：" : kind === "lodging" ? "入住：" : "日期：") + r.date);
+  if (kind === "flight" && r.end) chip("到达日期：" + r.end);
+  if (kind === "lodging" && r.end) chip("离店：" + r.end);
+  if (kind === "attraction") chip("门票：" + (r.end || "不确定"));
+  if (r.minor != null) { chip("花费：" + r.currency + " " + (r.minor / 100).toFixed(2));
+    if (r.fxTarget && r.fxRate > 0 && r.fxTarget !== r.currency) chip("约 " + r.fxTarget + " " + ((r.minor / 100) * r.fxRate).toFixed(2) + "（汇率 " + r.fxRate + "）"); }
+  if (r.note) chip("备注：" + r.note);
+  main.append(title, meta); return main;
+}
+function addPlanTodo(kind, r) {
+  const parts = [kind === "lodging" ? "订 " + r.name + " 的住宿" : "安排 " + r.name];
+  if (r.place) parts.push("地点 " + r.place);
+  if (r.date) parts.push((kind === "lodging" ? "入住 " : "日期 ") + r.date);
+  if (kind === "lodging" && r.end) parts.push("离店 " + r.end);
+  current().tasks.push({id: uid(), text: parts.join(" · ").slice(0,120), category: kind === "lodging" ? "住宿" : "景点与门票", done: false, children: []});
+  filter = "all"; save(); render(); alert("已添加到下方待办");
+}
+function installPlanTodoForm(f, kind) {
+  const todo = document.createElement("button"); todo.type = "button"; todo.className = "btn quiet"; todo.textContent = "添加到待办";
+  f.querySelector('[type="submit"]').after(todo);
+  const tip = document.createElement("p"); tip.style.fontSize = "12px"; tip.textContent = "添加到待办只建立可勾选事项，不保存记录或花费；记录请点“添加记录”。"; f.after(tip);
+  todo.addEventListener("click", function() {
+    const name = field(f,"name").value.trim();
+    if (!name) { alert(kind === "lodging" ? "请先填写住宿名称" : "请先填写景点或活动"); field(f,"name").focus(); return; }
+    addPlanTodo(kind, {name: name, place: field(f,"place").value.trim(), date: field(f,"date").value, end: kind === "lodging" ? field(f,"end").value : ""});
+  });
+}
+function renderRecords() {
+  if (recordTrip !== current().id) { recordTrip = current().id; resetRecordForm("lodging"); resetRecordForm("expense"); }
+  const all = records(); const totals = {}; const subtotals = {};
+  all.forEach(r => { if (Number.isInteger(r.minor) && /^[A-Z]{3}$/.test(r.currency)) { totals[r.currency] = (totals[r.currency] || 0) + r.minor; const key = (r.kind === "航班记录" ? "机票" : r.kind === "景点记录" ? "门票" : r.kind) + " · " + r.currency; subtotals[key] = (subtotals[key] || 0) + r.minor; } });
+  const total = costBox.querySelector(".totals"); total.replaceChildren(); const summary = document.createElement("p"); summary.textContent = Object.keys(totals).length ? "合计：" + Object.keys(totals).map(c => c + " " + (totals[c] / 100).toFixed(2)).join("；") : "还没有记录花费"; total.append(summary); const detail = document.createElement("p"); detail.style.fontSize = "12px"; detail.textContent = Object.keys(subtotals).map(k => k + " " + (subtotals[k] / 100).toFixed(2)).join("；"); total.append(detail);
+  const conv = {}; all.forEach(r => { if (Number.isInteger(r.minor) && r.fxTarget && r.fxRate > 0) conv[r.fxTarget] = (conv[r.fxTarget] || 0) + (r.minor / 100) * r.fxRate; else if (Number.isInteger(r.minor) && /^[A-Z]{3}$/.test(r.currency)) conv[r.currency] = (conv[r.currency] || 0) + r.minor / 100; });
+  if (Object.keys(conv).length) { const cp = document.createElement("p"); cp.style.fontWeight = "700"; cp.textContent = "按各条记录填的汇率换算后：" + Object.keys(conv).map(c => c + " " + conv[c].toFixed(2)).join("；"); total.append(cp); }
+  ["lodging", "expense"].forEach(function(which) {
+    const box = recordBoxes[which], list = box.querySelector(".recordList"), f = box.querySelector("form"); list.replaceChildren();
+    all.filter(r => which === "lodging" ? r.kind === "住宿" : !["住宿", "航班记录", "景点记录"].includes(r.kind)).forEach(function(r) {
+      const row = document.createElement("div"); row.className = "record-card";
+  const label = makeRecordLabel(r, which);
+      const edit = document.createElement("button"); edit.type = "button"; edit.className = "icon"; edit.textContent = "编辑"; edit.addEventListener("click", function() { editing[which] = r.id; field(f, "name").value = r.name; field(f, "date").value = r.date; field(f, "amount").value = r.minor === null ? "" : (r.minor / 100).toFixed(2); field(f, "currency").value = r.currency; field(f, "fxTarget").value = r.fxTarget || ""; field(f, "fxRate").value = r.fxRate || ""; if (which === "lodging") { field(f, "place").value = r.place; field(f, "end").value = r.end; field(f, "note").value = r.note; } else field(f, "type").value = r.kind; f.querySelector('[type="submit"]').textContent = "保存修改"; box.open = true; });
+      const del = document.createElement("button"); del.type = "button"; del.className = "icon"; del.textContent = "删除"; del.addEventListener("click", function() { if (!confirm("删除这条记录？")) return; current().records = records().filter(x => x.id !== r.id); resetRecordForm(which); save(); render(); });
+      const actions = document.createElement("div"); actions.className = "record-actions"; actions.append(edit,del); if (which === "lodging") { const todo = document.createElement("button"); todo.type = "button"; todo.className = "icon"; todo.textContent = "添加到待办"; todo.addEventListener("click", function() { addPlanTodo("lodging", r); }); actions.insertBefore(todo,edit); } row.append(label,actions); list.append(row);
+    });
+  });
+}
+;["lodging", "expense"].forEach(function(which) {
+  const f = recordBoxes[which].querySelector("form"); if (which === "lodging") installPlanTodoForm(f, "lodging"); f.querySelector(".cancel").addEventListener("click", () => resetRecordForm(which));
+  f.addEventListener("submit", function(e) {
+    e.preventDefault(); const amount = field(f, "amount").value; const currency = field(f, "currency").value.trim().toUpperCase(); if (amount !== "" && !/^[A-Z]{3}$/.test(currency)) { alert("请填写三位币种代码，如 CNY 或 PEN"); return; }
+    const date = field(f, "date").value, end = which === "lodging" ? field(f, "end").value : ""; if (date && end && end < date) { alert("离店日期不能早于入住日期"); return; }
+    const minor = amount === "" ? null : Math.round(Number(amount) * 100); if (minor !== null && (!Number.isSafeInteger(minor) || minor < 0 || minor > 10000000000)) { alert("请填写有效金额"); return; }
+    const r = { id: editing[which] || uid(), kind: which === "lodging" ? "住宿" : field(f, "type").value, name: field(f, "name").value.trim().slice(0, 80), place: which === "lodging" ? field(f, "place").value.trim().slice(0, 100) : "", date: date, end: end, minor: minor, currency: minor === null ? "" : currency, fxTarget: field(f, "fxTarget").value.trim().toUpperCase(), fxRate: parseFloat(field(f, "fxRate").value) || null, note: which === "lodging" ? field(f, "note").value.trim().slice(0, 200) : "" };
+    if (which === "lodging" && !r.name) { alert("请填写住处名称"); return; } const a = records(), I = a.findIndex(x => x.id === r.id); if (I >= 0) a[I] = r; else { if (a.length >= 1000) { alert("记录已达到上限"); return; } a.push(r); } resetRecordForm(which); save(); render();
+  });
+});
+;const renderBeforeRecords = render; render = function() { renderBeforeRecords(); renderRecords(); }; renderRecords();
+;(function() {
+tripSections.forEach(s => s.box.hidden = true);
+const specs = [{key:"航班记录", title:"机票", name:"飞到哪里", place:"从哪里出发（可选）", note:"备注（可选）"}, {key:"景点记录", title:"景点与活动", name:"景点或活动", place:"地点（可选）", note:"备注（可选）"}];
+const boxes = specs.map(function(s) {
+const box = document.createElement("details"); box.style.cssText = lodgeBox.style.cssText;
+box.innerHTML = '<summary style="cursor:pointer;font-weight:700"></summary><p style="font-size:12px">每条单独记录；花费会计入汇总，请勿重复录入。只记录，不代订。</p><form style="display:flex;flex-wrap:wrap;gap:8px;align-items:end"><label style="flex:1 1 160px" class="nameLabel"><input name="name" maxlength="80" required style="width:100%"></label><label style="flex:1 1 160px" class="placeLabel"><input name="place" maxlength="100" style="width:100%"></label><label>日期（可选）<input name="date" type="date"></label><label class="statusLabel">门票状态<select name="end"><option>不确定</option><option>不需要</option><option>待买</option><option>已买</option></select></label><label>花费（可选）<input name="amount" type="number" min="0" max="1000000000" step="0.01"></label><label>币种<input name="currency" maxlength="3" placeholder="如 CNY、PEN"></label><label>换成币种<input name="fxTarget" maxlength="3" placeholder="如 CNY"></label><label>汇率<input name="fxRate" type="number" step="any" min="0" placeholder="1原币=?"></label><label style="flex:1 1 180px" class="noteLabel"><input name="note" maxlength="200" style="width:100%"></label><button type="submit" class="btn">添加记录</button><button type="button" class="btn quiet cancel">取消编辑</button></form><div class="recordList"></div>';
+box.querySelector("summary").textContent = s.title;
+[["nameLabel",s.name],["placeLabel",s.place],["noteLabel",s.note]].forEach(function(p) { box.querySelector("." + p[0]).prepend(document.createTextNode(p[1])); });
+if (s.key === "航班记录") { box.querySelector('input[name="date"]').parentNode.firstChild.textContent = "出发日期（可选）"; box.querySelector(".statusLabel").innerHTML = '到达日期（可选）<input name="end" type="date">'; } else box.querySelector('input[name="amount"]').parentNode.firstChild.textContent = "门票花费（可选）";
+return {spec:s, box:box, form:box.querySelector("form"), edit:null};
+});
+tripSections[0].box.after(boxes[0].box); lodgeBox.after(boxes[1].box); boxes[1].box.after(costBox);
+function addFlightTodo(r) {
+  const route = [r.place, r.name].filter(Boolean).join(" → ");
+  const dates = [r.date ? "出发 " + r.date : "", r.end ? "到达 " + r.end : ""].filter(Boolean).join("，");
+  const text = ("买 " + route + " 的机票" + (dates ? "（" + dates + "）" : "")).slice(0, 120);
+  current().tasks.push({id: uid(), text: text, category: "机票与转机", done: false, children: []});
+  filter = "all"; save(); render(); alert("已添加到下方待办");
+}
+function resetExtra(b) { b.edit = null; b.form.reset(); b.form.querySelector('[type="submit"]').textContent = "添加记录"; }
+boxes.forEach(function(b) {
+const f = b.form; if (b.spec.key === "景点记录") installPlanTodoForm(f, "attraction");
+if (b.spec.key === "航班记录") {
+  const todo = document.createElement("button"); todo.type = "button"; todo.className = "btn quiet"; todo.textContent = "添加到待办";
+  f.querySelector('[type="submit"]').after(todo);
+  const tip = document.createElement("p"); tip.style.fontSize = "12px"; tip.textContent = "添加到待办只建立可勾选事项，不保存机票记录或花费；记录请点“添加记录”。"; f.after(tip);
+  todo.addEventListener("click", function() {
+    const name = field(f,"name").value.trim();
+    if (!name) { alert("请先填写飞到哪里"); field(f,"name").focus(); return; }
+    addFlightTodo({name: name, place: field(f,"place").value.trim(), date: field(f,"date").value, end: field(f,"end").value});
+  });
+}
+
+f.querySelector(".cancel").addEventListener("click", function() { resetExtra(b); });
+f.addEventListener("submit", function(e) {
+e.preventDefault(); const amount = field(f,"amount").value; const currency = field(f,"currency").value.trim().toUpperCase();
+if (amount !== "" && !/^[A-Z]{3}$/.test(currency)) { alert("请填写三位币种代码，如 CNY 或 PEN"); return; }
+const minor = amount === "" ? null : Math.round(Number(amount) * 100);
+if (minor !== null && (!Number.isSafeInteger(minor) || minor < 0 || minor > 100000000000)) { alert("请填写有效金额"); return; }
+const r = {id:b.edit || uid(), kind:b.spec.key, name:field(f,"name").value.trim().slice(0,80), place:field(f,"place").value.trim().slice(0,100), date:field(f,"date").value, end:field(f,"end").value, minor:minor, currency:minor === null ? "" : currency, fxTarget:field(f,"fxTarget").value.trim().toUpperCase(), fxRate:parseFloat(field(f,"fxRate").value) || null, note:field(f,"note").value.trim().slice(0,200)};
+if (!r.name) { alert("请填写名称或目的地"); return; }
+const a = records(), i = a.findIndex(x => x.id === r.id); if (i >= 0) a[i] = r; else { if (a.length >= 1000) { alert("记录已达到上限"); return; } a.push(r); }
+resetExtra(b); save(); render();
+});
+});
+let lastExtraTrip = current();
+function renderExtra() {
+if (lastExtraTrip !== current()) { boxes.forEach(resetExtra); lastExtraTrip = current(); }
+boxes.forEach(function(b) {
+const list = b.box.querySelector(".recordList"); list.replaceChildren();
+records().filter(r => r.kind === b.spec.key).forEach(function(r) {
+const row = document.createElement("div"); row.className = "record-card";
+  const label = makeRecordLabel(r, b.spec.key === "航班记录" ? "flight" : "attraction");
+const edit = document.createElement("button"); edit.type = "button"; edit.className = "icon"; edit.textContent = "编辑";
+edit.addEventListener("click", function() { b.edit = r.id; ["name","place","date","note","currency","fxTarget","fxRate"].forEach(k => field(b.form,k).value = r[k] || ""); field(b.form,"amount").value = r.minor === null ? "" : (r.minor / 100).toFixed(2); field(b.form,"end").value = b.spec.key === "景点记录" ? (["不确定","不需要","待买","已买"].includes(r.end) ? r.end : "不确定") : (r.end || ""); b.form.querySelector('[type="submit"]').textContent = "保存修改"; b.box.open = true; });
+const del = document.createElement("button"); del.type = "button"; del.className = "icon"; del.textContent = "删除";
+del.addEventListener("click", function() { if (!confirm("删除这条记录？")) return; current().records = records().filter(x => x.id !== r.id); resetExtra(b); save(); render(); });
+const actions = document.createElement("div"); actions.className = "record-actions"; actions.append(edit,del); row.append(label,actions);
+if (b.spec.key === "航班记录" || b.spec.key === "景点记录") {
+  const todo = document.createElement("button"); todo.type = "button"; todo.className = "icon"; todo.textContent = "添加到待办";
+  todo.addEventListener("click", function() { b.spec.key === "航班记录" ? addFlightTodo(r) : addPlanTodo("attraction", r); });
+  actions.insertBefore(todo, edit);
+}
+list.append(row);
+
+});
+});
+}
+const beforeExtra = render; render = function() { beforeExtra(); renderExtra(); }; renderExtra();
+})();
+
+;const ukBox = document.createElement("details"); ukBox.open = true; ukBox.style.cssText = "margin:16px 0;padding:12px;border-radius:12px;background:#edf4ee;color:#234b3b";
+
+;ukBox.innerHTML = '<summary style="cursor:pointer;font-weight:700">目的地旅行建议 · 英国政府</summary><p style="font-size:12px">联网读取 GOV.UK 英文原文，主要面向英国旅客；不判断中国护照的签证或个人要求。出发前请核对目的地主管部门及中国领事信息。只向 GOV.UK 请求所选国家，不发送清单。</p><label>选择目的地 <select id="ukCountry"><option value="">正在加载目的地…</option></select></label><p id="ukStatus" style="font-size:12px" role="status">正在连接英国政府数据…</p><div id="ukResult"></div><p style="font-size:12px"><a href="https://www.gov.uk/foreign-travel-advice" target="_blank" rel="noopener noreferrer">打开 GOV.UK 目的地目录</a></p>';
+;costBox.after(ukBox);
+;const ukSelect = ukBox.querySelector("#ukCountry"), ukStatus = ukBox.querySelector("#ukStatus"), ukResult = ukBox.querySelector("#ukResult");
+;fetch("https://www.gov.uk/api/content/foreign-travel-advice", {referrerPolicy:"no-referrer"}).then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function(d) { const children = (d.links && d.links.children) || []; const countries = children.map(function(x) { return x.details && x.details.country; }).filter(function(c) { return c && c.name && c.slug && /^[a-z0-9-]+$/.test(c.slug); }); countries.sort(function(a,b) { return a.name.localeCompare(b.name); }); ukSelect.replaceChildren(new Option("选择目的地（英文名）", "")); const zh = {peru:"秘鲁", Japan:"日本", thailand:"泰国", china:"中国", france:"法国", italy:"意大利", spain:"西班牙", "united-states":"美国"}; countries.forEach(function(c) { ukSelect.add(new Option((zh[c.slug] ? zh[c.slug] + " · " : "") + c.name, c.slug)); }); ukStatus.textContent = countries.length ? "选国家后自动读取；其他目的地按英文名排列。" : "未找到目的地列表，请打开官方目录。"; }).catch(function() { ukSelect.replaceChildren(new Option("无法加载", "")); ukStatus.textContent = "读取失败：请检查网络，或打开官方目录。"; });
+;function displayUk(d, slug) { ukStatus.textContent = "来源：GOV.UK · 官方更新：" + (d.public_updated_at || "未提供") + " · 本次读取：" + new Date().toLocaleString(); const a = document.createElement("a"); a.href = "https://www.gov.uk/foreign-travel-advice/" + slug; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "打开英国政府原文"; ukResult.append(a);  const parts = (d.details && d.details.parts) || []; parts.forEach(function(part) { if (!part.body) return; const section = document.createElement("details"); section.style.cssText = "margin:8px 0;padding:8px;background:white;border-radius:8px"; const heading = document.createElement("summary"); heading.textContent = part.title || "原文"; const body = document.createElement("div"); body.style.cssText = "white-space:pre-wrap;font-size:12px;max-height:320px;overflow:auto"; const parsed = new DOMParser().parseFromString(part.body, "text/html"); body.textContent = parsed.body.textContent.trim(); section.append(heading, body); ukResult.append(section); }); if (!parts.length) ukResult.append(document.createTextNode(" 暂无可显示原文，请打开官网。")); }
+;ukSelect.addEventListener("change", function() { const slug = ukSelect.value; ukResult.replaceChildren(); if (!slug || !/^[a-z0-9-]+$/.test(slug)) return; ukStatus.textContent = "正在读取…"; fetch("https://www.gov.uk/api/content/foreign-travel-advice/" + encodeURIComponent(slug), {referrerPolicy:"no-referrer"}).then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function(d) { if (ukSelect.value === slug) displayUk(d, slug); }).catch(function() { if (ukSelect.value === slug) ukStatus.textContent = "读取失败：请检查网络并打开官方目录。"; }); });
+
+;save(); render();
+</script>
+</body>
+</html>
